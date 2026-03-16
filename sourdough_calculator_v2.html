@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון בצק לחם מחמצת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@300;400;600;700&family=Noto+Sans+Hebrew:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--wheat:#C8956C;--wheat-light:#F2E4D4;--wheat-dark:#8B5E3C;--crust:#6B3F1A;--cream:#FBF5ED;--sage:#7A9E7E;--shadow:rgba(107,63,26,0.12)}
+body{font-family:'Noto Sans Hebrew',sans-serif;direction:rtl;background:var(--cream);color:#3D2B1A;min-height:100vh}
+.app{max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.header{text-align:center;padding:2rem 0 1.5rem}
+.header::before{content:'';display:block;width:60px;height:3px;background:var(--wheat);margin:0 auto 1rem;border-radius:2px}
+.header h1{font-size:2.1rem;font-weight:700;color:var(--crust);font-family:'Noto Serif Hebrew',serif;line-height:1.2}
+.header p{color:var(--wheat-dark);font-size:0.95rem;margin-top:0.5rem;font-weight:300}
+.card{background:#fff;border-radius:16px;padding:1.5rem;margin-bottom:1.25rem;border:1px solid rgba(200,149,108,0.2);box-shadow:0 2px 12px var(--shadow)}
+.section-label{font-family:'Noto Serif Hebrew',serif;font-size:0.8rem;font-weight:600;color:var(--wheat);letter-spacing:1px;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1px;background:rgba(200,149,108,0.25)}
+.dim-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field label{display:block;font-size:0.78rem;color:#8B6B4A;margin-bottom:5px;font-weight:500}
+.field input[type=number]{width:100%;border:1.5px solid rgba(200,149,108,0.35);border-radius:10px;padding:10px 14px;font-size:1rem;font-family:'Noto Sans Hebrew',sans-serif;background:#FDFAF7;color:#3D2B1A;transition:border-color .2s;text-align:center}
+.field input[type=number]:focus{outline:none;border-color:var(--wheat)}
+.flour-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.25rem}
+.flour-btn{border:1.5px solid rgba(200,149,108,0.3);border-radius:10px;padding:10px 4px;background:#FDFAF7;cursor:pointer;text-align:center;transition:all .2s;font-family:'Noto Sans Hebrew',sans-serif}
+.flour-btn .icon{font-size:1.4rem;display:block;margin-bottom:3px}
+.flour-btn .name{font-size:0.7rem;font-weight:600;color:#8B6B4A;display:block;line-height:1.2}
+.flour-btn .pct{font-size:0.65rem;color:var(--wheat);display:block;margin-top:2px}
+.flour-btn:hover{border-color:var(--wheat);background:var(--wheat-light)}
+.flour-btn.active{border-color:var(--wheat-dark);background:var(--wheat-light);box-shadow:0 2px 8px rgba(200,149,108,0.3)}
+.flour-btn.active .name{color:var(--crust)}
+.slider-row{display:flex;align-items:center;gap:16px;margin-top:.6rem}
+.slider-row label{font-size:0.85rem;color:#8B6B4A;white-space:nowrap;font-weight:500;min-width:70px}
+input[type=range]{flex:1;height:4px;accent-color:var(--wheat);cursor:pointer}
+.slider-val{font-weight:600;font-size:1rem;color:var(--crust);min-width:46px;text-align:left;font-family:'Noto Serif Hebrew',serif}
+.sliders-grid{display:flex;flex-direction:column;gap:10px}
+.results{background:linear-gradient(135deg,#FBF0E4 0%,#F5E6D3 100%);border:2px solid rgba(200,149,108,0.4)}
+.dough-total{text-align:center;padding:1rem 0 1.25rem;border-bottom:1px dashed rgba(200,149,108,0.35);margin-bottom:1.25rem}
+.dough-total .big{font-size:3rem;font-weight:700;color:var(--crust);font-family:'Noto Serif Hebrew',serif;line-height:1}
+.dough-total .unit{font-size:1rem;color:var(--wheat-dark);margin-top:4px}
+.ingr-list{display:flex;flex-direction:column;gap:10px}
+.ingr-row{display:flex;align-items:center;gap:12px}
+.ingr-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ingr-name{flex:1;font-size:0.9rem;color:#5C3D22;font-weight:500}
+.ingr-pct{font-size:0.8rem;color:var(--wheat-dark);min-width:36px;text-align:center}
+.ingr-bar-wrap{flex:2;background:rgba(200,149,108,0.15);border-radius:20px;height:7px;overflow:hidden}
+.ingr-bar{height:100%;border-radius:20px;transition:width .5s ease}
+.ingr-grams{font-weight:700;font-size:1rem;color:var(--crust);min-width:60px;text-align:left;font-family:'Noto Serif Hebrew',serif}
+.ingr-grams span{font-size:0.7rem;font-weight:400;color:var(--wheat-dark);margin-right:2px}
+.save-section{display:flex;gap:10px;align-items:stretch}
+.save-section input{flex:1;border:1.5px solid rgba(200,149,108,0.35);border-radius:10px;padding:10px 14px;font-size:0.9rem;font-family:'Noto Sans Hebrew',sans-serif;background:#FDFAF7;color:#3D2B1A}
+.save-section input:focus{outline:none;border-color:var(--wheat)}
+.btn-save{background:var(--wheat);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:0.9rem;font-family:'Noto Serif Hebrew',serif;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s}
+.btn-save:hover{background:var(--wheat-dark)}
+.recipes-list{display:flex;flex-direction:column;gap:8px}
+.recipe-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#FDFAF7;border:1px solid rgba(200,149,108,0.25);border-radius:10px;cursor:pointer;transition:all .2s}
+.recipe-item:hover{border-color:var(--wheat);background:var(--wheat-light)}
+.recipe-item .rname{flex:1;font-size:0.9rem;font-weight:600;color:var(--crust)}
+.recipe-item .rmeta{font-size:0.75rem;color:var(--wheat-dark)}
+.recipe-item .rdel{background:none;border:none;color:#C0856B;cursor:pointer;font-size:1rem;padding:2px 6px;border-radius:6px;transition:background .2s}
+.recipe-item .rdel:hover{background:rgba(200,100,80,0.12)}
+.empty-recipes{text-align:center;color:#C8A882;font-size:0.85rem;padding:1.5rem;font-style:italic}
+.blend-row{display:none;gap:8px;margin-top:.75rem;flex-wrap:wrap}
+.blend-row.show{display:flex}
+.blend-chip{display:flex;align-items:center;gap:6px;background:var(--wheat-light);border:1px solid rgba(200,149,108,0.4);border-radius:8px;padding:5px 10px;font-size:0.78rem}
+.blend-chip label{color:#6B4728;font-weight:500;white-space:nowrap}
+.blend-chip input[type=number]{width:48px;border:1px solid rgba(200,149,108,0.4);border-radius:6px;padding:3px 6px;font-size:0.78rem;text-align:center;background:#fff}
+.vol-note{font-size:0.75rem;color:var(--sage);background:rgba(122,158,126,0.1);border:1px solid rgba(122,158,126,0.3);border-radius:8px;padding:6px 12px;margin-top:.75rem;text-align:center}
+.recipe-summary{font-size:0.72rem;color:#A07850;margin-top:.6rem;text-align:center;font-style:italic}
+@media(max-width:480px){
+  .flour-grid{grid-template-columns:repeat(3,1fr)}
+  .header h1{font-size:1.6rem}
+  .slider-row label{min-width:55px;font-size:0.78rem}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🌾 מחשבון בצק לחם מחמצת</h1>
+    <p>הכנס את מידות הכלי וסוג הקמח — תקבל מתכון מדויק</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">מידות הכלי (ס"מ)</div>
+    <div class="dim-grid">
+      <div class="field"><label>אורך</label><input type="number" id="len" value="25" min="1" step="0.5"/></div>
+      <div class="field"><label>רוחב</label><input type="number" id="wid" value="12" min="1" step="0.5"/></div>
+      <div class="field"><label>גובה</label><input type="number" id="hei" value="8"  min="1" step="0.5"/></div>
+    </div>
+    <div class="vol-note" id="volNote">נפח: — • יעד מילוי: —</div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">סוג קמח</div>
+    <div class="flour-grid">
+      <button class="flour-btn active" data-flour="white" onclick="selectFlour(this)">
+        <span class="icon">🌾</span><span class="name">לבן 650</span><span class="pct">75% לחות</span>
+      </button>
+      <button class="flour-btn" data-flour="whole" onclick="selectFlour(this)">
+        <span class="icon">🌿</span><span class="name">מלא</span><span class="pct">80% לחות</span>
+      </button>
+      <button class="flour-btn" data-flour="spelt" onclick="selectFlour(this)">
+        <span class="icon">🌱</span><span class="name">כוסמין</span><span class="pct">78% לחות</span>
+      </button>
+      <button class="flour-btn" data-flour="rye" onclick="selectFlour(this)">
+        <span class="icon">🍂</span><span class="name">שיפון</span><span class="pct">85% לחות</span>
+      </button>
+      <button class="flour-btn" data-flour="blend" onclick="selectFlour(this)">
+        <span class="icon">⚗️</span><span class="name">תמהיל</span><span class="pct">מותאם</span>
+      </button>
+    </div>
+    <div class="blend-row" id="blendRow">
+      <div class="blend-chip"><label>לבן</label><input type="number" id="b_white" value="50" min="0" max="100" step="5">%</div>
+      <div class="blend-chip"><label>מלא</label><input type="number" id="b_whole" value="30" min="0" max="100" step="5">%</div>
+      <div class="blend-chip"><label>כוסמין</label><input type="number" id="b_spelt" value="20" min="0" max="100" step="5">%</div>
+      <div class="blend-chip"><label>שיפון</label><input type="number" id="b_rye" value="0" min="0" max="100" step="5">%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">כוונון יחסים</div>
+    <div class="sliders-grid">
+      <div class="slider-row">
+        <label>לחות:</label>
+        <input type="range" id="hydSlider" min="60" max="100" value="75" step="1" oninput="onSlide('hydSlider','hydVal','%',0)">
+        <div class="slider-val" id="hydVal">75%</div>
+      </div>
+      <div class="slider-row">
+        <label>מחמצת:</label>
+        <input type="range" id="starterSlider" min="5" max="50" value="20" step="1" oninput="onSlide('starterSlider','starterVal','%',0)">
+        <div class="slider-val" id="starterVal">20%</div>
+      </div>
+      <div class="slider-row">
+        <label>מלח:</label>
+        <input type="range" id="saltSlider" min="1" max="4" value="2" step="0.1" oninput="onSlide('saltSlider','saltVal','%',1)">
+        <div class="slider-val" id="saltVal">2.0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card results">
+    <div class="section-label">תוצאות המתכון</div>
+    <div class="dough-total">
+      <div class="big" id="totalGrams">—</div>
+      <div class="unit">גרם בצק סה״כ</div>
+    </div>
+    <div class="ingr-list" id="ingrList"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">שמירת מתכון</div>
+    <div class="save-section">
+      <input type="text" id="recipeName" placeholder="שם המתכון (למשל: לחם שבת)">
+      <button class="btn-save" onclick="saveRecipe()">💾 שמור</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">מתכונים שמורים</div>
+    <div class="recipes-list" id="recipesList"></div>
+  </div>
+</div>
+
+<script>
+const HYDRATION = {white:75, whole:80, spelt:78, rye:85};
+const FLOUR_NAMES = {white:'קמח לבן 650', whole:'קמח מלא', spelt:'כוסמין', rye:'שיפון', blend:'תמהיל'};
+let selectedFlour = 'white';
+let manualHyd = false;
+
+function onSlide(sliderId, valId, suffix, decimals) {
+  const v = +document.getElementById(sliderId).value;
+  document.getElementById(valId).textContent = v.toFixed(decimals) + suffix;
+  if (sliderId === 'hydSlider') manualHyd = true;
+  calc();
+}
+
+function selectFlour(btn) {
+  document.querySelectorAll('.flour-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedFlour = btn.dataset.flour;
+  document.getElementById('blendRow').classList.toggle('show', selectedFlour === 'blend');
+  if (selectedFlour !== 'blend') {
+    manualHyd = false;
+    document.getElementById('hydSlider').value = HYDRATION[selectedFlour];
+    document.getElementById('hydVal').textContent = HYDRATION[selectedFlour] + '%';
+  }
+  calc();
+}
+
+function getBlendHyd() {
+  const w  = +document.getElementById('b_white').value || 0;
+  const wh = +document.getElementById('b_whole').value || 0;
+  const sp = +document.getElementById('b_spelt').value || 0;
+  const ry = +document.getElementById('b_rye').value   || 0;
+  const t  = w + wh + sp + ry;
+  return t === 0 ? 75 : Math.round((w*75 + wh*80 + sp*78 + ry*85) / t);
+}
+
+function calc() {
+  const L = parseFloat(document.getElementById('len').value) || 0;
+  const W = parseFloat(document.getElementById('wid').value) || 0;
+  const H = parseFloat(document.getElementById('hei').value) || 0;
+  const vol = L * W * H;
+  const fillVol = vol * 0.6;
+  const doughWeight = Math.round(fillVol * 1.2);
+
+  document.getElementById('volNote').textContent = vol > 0
+    ? `נפח הכלי: ${Math.round(vol)} סמ״ק • כמות הבצק (60%): ${Math.round(fillVol)} סמ״ק`
+    : 'נפח: — • יעד מילוי: —';
+
+  if (doughWeight <= 0) {
+    document.getElementById('totalGrams').textContent = '—';
+    document.getElementById('ingrList').innerHTML = '';
+    return;
+  }
+
+  let hyd;
+  if (selectedFlour === 'blend') {
+    hyd = getBlendHyd();
+    document.getElementById('hydSlider').value = hyd;
+    document.getElementById('hydVal').textContent = hyd + '%';
+  } else if (!manualHyd) {
+    hyd = HYDRATION[selectedFlour];
+    document.getElementById('hydSlider').value = hyd;
+    document.getElementById('hydVal').textContent = hyd + '%';
+  } else {
+    hyd = +document.getElementById('hydSlider').value;
+  }
+
+  const starterPct = +document.getElementById('starterSlider').value / 100;
+  const saltPct    = +document.getElementById('saltSlider').value   / 100;
+  const hydFrac    = hyd / 100;
+
+  const flour   = Math.round(doughWeight / (1 + hydFrac + starterPct + saltPct));
+  const water   = Math.round(flour * hydFrac);
+  const starter = Math.round(flour * starterPct);
+  const salt    = Math.round(flour * saltPct);
+  const total   = flour + water + starter + salt;
+
+  document.getElementById('totalGrams').textContent = total;
+
+  const items = [
+    {name:'קמח',    grams:flour,   pct:Math.round(flour/total*100),   color:'#C8956C'},
+    {name:'מים',    grams:water,   pct:Math.round(water/total*100),   color:'#7BA7BC'},
+    {name:'מחמצת',  grams:starter, pct:Math.round(starter/total*100), color:'#8DBF8A'},
+    {name:'מלח',    grams:salt,    pct:Math.round(salt/total*100),    color:'#B8A9C9'},
+  ];
+
+  const maxG = Math.max(...items.map(i => i.grams));
+  const starterDisplay = (+document.getElementById('starterSlider').value).toFixed(0);
+  const saltDisplay    = (+document.getElementById('saltSlider').value).toFixed(1);
+
+  document.getElementById('ingrList').innerHTML =
+    items.map(i => `
+      <div class="ingr-row">
+        <div class="ingr-dot" style="background:${i.color}"></div>
+        <div class="ingr-name">${i.name}</div>
+        <div class="ingr-pct">${i.pct}%</div>
+        <div class="ingr-bar-wrap"><div class="ingr-bar" style="width:${Math.round(i.grams/maxG*100)}%;background:${i.color}"></div></div>
+        <div class="ingr-grams">${i.grams}<span>גר׳</span></div>
+      </div>`).join('') +
+    `<div class="recipe-summary">
+      מחמצת ${starterDisplay}% מהקמח &bull; מלח ${saltDisplay}% מהקמח &bull; לחות ${hyd}%
+    </div>`;
+}
+
+function saveRecipe() {
+  const name = document.getElementById('recipeName').value.trim();
+  if (!name) { alert('נא להזין שם למתכון'); return; }
+  const L = parseFloat(document.getElementById('len').value) || 0;
+  const W = parseFloat(document.getElementById('wid').value) || 0;
+  const H = parseFloat(document.getElementById('hei').value) || 0;
+  if (!L || !W || !H) { alert('נא להזין מידות תקינות'); return; }
+
+  const recipes = JSON.parse(localStorage.getItem('sourdough_recipes') || '[]');
+  recipes.unshift({
+    name, L, W, H,
+    flour: selectedFlour,
+    hyd:     +document.getElementById('hydSlider').value,
+    starter: +document.getElementById('starterSlider').value,
+    salt:    +document.getElementById('saltSlider').value,
+    blends: {
+      w:  +document.getElementById('b_white').value,
+      wh: +document.getElementById('b_whole').value,
+      sp: +document.getElementById('b_spelt').value,
+      ry: +document.getElementById('b_rye').value
+    }
+  });
+  localStorage.setItem('sourdough_recipes', JSON.stringify(recipes));
+  document.getElementById('recipeName').value = '';
+  renderRecipes();
+}
+
+function loadRecipe(r) {
+  document.getElementById('len').value = r.L;
+  document.getElementById('wid').value = r.W;
+  document.getElementById('hei').value = r.H;
+  if (r.blends) {
+    document.getElementById('b_white').value = r.blends.w;
+    document.getElementById('b_whole').value = r.blends.wh;
+    document.getElementById('b_spelt').value = r.blends.sp;
+    document.getElementById('b_rye').value   = r.blends.ry;
+  }
+  document.querySelectorAll('.flour-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.flour === r.flour));
+  selectedFlour = r.flour;
+  manualHyd = true;
+  document.getElementById('hydSlider').value    = r.hyd;
+  document.getElementById('hydVal').textContent = r.hyd + '%';
+  document.getElementById('starterSlider').value    = r.starter || 20;
+  document.getElementById('starterVal').textContent = (r.starter || 20) + '%';
+  document.getElementById('saltSlider').value    = r.salt || 2;
+  document.getElementById('saltVal').textContent = (+(r.salt || 2)).toFixed(1) + '%';
+  document.getElementById('blendRow').classList.toggle('show', r.flour === 'blend');
+  calc();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function deleteRecipe(idx) {
+  const recipes = JSON.parse(localStorage.getItem('sourdough_recipes') || '[]');
+  recipes.splice(idx, 1);
+  localStorage.setItem('sourdough_recipes', JSON.stringify(recipes));
+  renderRecipes();
+}
+
+function renderRecipes() {
+  const recipes = JSON.parse(localStorage.getItem('sourdough_recipes') || '[]');
+  const el = document.getElementById('recipesList');
+  if (!recipes.length) {
+    el.innerHTML = '<div class="empty-recipes">עדיין אין מתכונים שמורים</div>';
+    return;
+  }
+  el.innerHTML = recipes.map((r, i) => `
+    <div class="recipe-item" onclick='loadRecipe(${JSON.stringify(r)})'>
+      <div>
+        <div class="rname">${r.name}</div>
+        <div class="rmeta">
+          ${r.L}×${r.W}×${r.H} ס"מ &bull;
+          ${FLOUR_NAMES[r.flour] || r.flour} &bull;
+          לחות ${r.hyd}% &bull;
+          מחמצת ${r.starter || 20}% &bull;
+          מלח ${(+(r.salt || 2)).toFixed(1)}%
+        </div>
+      </div>
+      <button class="rdel" onclick="event.stopPropagation();deleteRecipe(${i})" title="מחק">✕</button>
+    </div>`).join('');
+}
+
+document.querySelectorAll('#len,#wid,#hei,#b_white,#b_whole,#b_spelt,#b_rye')
+  .forEach(el => el.addEventListener('input', calc));
+
+renderRecipes();
+calc();
+</script>
+</body>
+</html>
